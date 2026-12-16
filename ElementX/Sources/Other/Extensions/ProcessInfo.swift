@@ -86,10 +86,14 @@ nonisolated extension ProcessInfo {
         #endif
     }
     
+    var isRunningOnMac: Bool {
+        isiOSAppOnMac || isMacCatalystApp
+    }
+    
     var platform: String {
         if #available(iOS 26.1, *), ProcessInfo.processInfo.isiOSAppOnVision {
             "visionOS"
-        } else if ProcessInfo.processInfo.isiOSAppOnMac {
+        } else if ProcessInfo.processInfo.isRunningOnMac {
             "macOS"
         } else {
             "iOS"

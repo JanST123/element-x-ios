@@ -17,7 +17,7 @@ struct TimelineItemMacContextMenu: View {
     let send: (TimelineItemMenuAction) -> Void
     
     var body: some View {
-        if ProcessInfo.processInfo.isiOSAppOnMac {
+        if ProcessInfo.processInfo.isRunningOnMac {
             if let menuActions = actionProvider.makeActions() {
                 Section {
                     if !menuActions.reactions.isEmpty {

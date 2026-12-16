@@ -53,7 +53,12 @@ struct TimelineItemMenu: View {
             }
         }
         .accessibilityIdentifier(A11yIdentifiers.roomScreen.timelineItemActionMenu)
+        #if targetEnvironment(macCatalyst)
+        .frame(minWidth: 320, idealWidth: 340, maxWidth: 380, minHeight: 360, idealHeight: 460)
+        .presentationSizing(.fitted)
+        #else
         .presentationSizing(.page)
+        #endif
         .presentationDetents([.medium, .large])
         .presentationBackground(Color.compound.bgCanvasDefault)
         .presentationDragIndicator(.visible)
