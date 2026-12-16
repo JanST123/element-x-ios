@@ -14,11 +14,13 @@ set -euo pipefail
 # Optional env vars:
 #   WORK_DIR=/tmp/catalyst-build
 #   IOS_DEPLOYMENT_TARGET=18.5
+#   SDK_PROFILE=release   # "release" (small-release-stripped) or "reldbg"
 
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 LOCAL_PACKAGES_DIR="${REPO_ROOT}/LocalPackages"
 WORK_DIR="${WORK_DIR:-/tmp/catalyst-build}"
 IOS_DEPLOYMENT_TARGET="${IOS_DEPLOYMENT_TARGET:-18.5}"
+SDK_PROFILE="${SDK_PROFILE:-release}"
 
 # Pinned upstream versions (keep in sync with project.yml)
 MATRIX_RUST_COMPONENTS_VERSION="26.12.15"
@@ -110,7 +112,11 @@ if "Platform::MacCatalyst" not in src:
         f.write(src)
 PYEOF
 
-(cd "$SDK_DIR" && unset SDKROOT && cargo xtask swift build-framework --target aarch64-apple-ios-macabi --profile reldbg --ios-deployment-target "$IOS_DEPLOYMENT_TARGET")
+if [ "$SDK_PROFILE" = "release" ]; then
+    (cd "$SDK_DIR" && unset SDKROOT && cargo xtask swift build-framework --target aarch64-apple-ios-macabi --release --ios-deployment-target "$IOS_DEPLOYMENT_TARGET")
+else
+    (cd "$SDK_DIR" && unset SDKROOT && cargo xtask swift build-framework --target aarch64-apple-ios-macabi --profile "$SDK_PROFILE" --ios-deployment-target "$IOS_DEPLOYMENT_TARGET")
+fi
 
 UPSTREAM_SDK_PKG="${WORK_DIR}/matrix-rust-components-swift"
 clone_commit "https://github.com/element-hq/matrix-rust-components-swift.git" "$MATRIX_RUST_COMPONENTS_VERSION" "$UPSTREAM_SDK_PKG"

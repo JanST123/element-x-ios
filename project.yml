@@ -58,6 +58,8 @@ settings:
   SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
   DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: false
   ARCHS: arm64
+  ONLY_ACTIVE_ARCH: true
+  EXCLUDED_ARCHS[sdk=macosx*]: x86_64
 
 include:
 - path: app.yml
