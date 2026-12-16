@@ -22,6 +22,13 @@ nonisolated extension URL {
             return URL.applicationSupportDirectory.deletingLastPathComponent().deletingLastPathComponent()
         }
         
+        #if targetEnvironment(macCatalyst)
+        // On macOS App Sandbox, containerURL may return a path the sandbox rejects writing to if the group ID isn't permitted.
+        if (try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)) == nil {
+            return URL.applicationSupportDirectory.deletingLastPathComponent().deletingLastPathComponent()
+        }
+        #endif
+        
         return url
     }
     

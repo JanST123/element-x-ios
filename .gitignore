@@ -39,3 +39,6 @@ Components/Secrets/vendor/*
 
 # Local SDK development override
 matrix-rust-components-swift
+
+# Local Catalyst XCFramework overrides
+LocalPackages/

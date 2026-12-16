@@ -115,7 +115,7 @@ targets:
           CFBundleTypeRole: Viewer
           LSHandlerRank: Owner
           LSItemContentTypes: $(PILLS_UT_TYPE_IDENTIFIER)
-        LSSupportsOpeningDocumentsInPlace: false
+        LSSupportsOpeningDocumentsInPlace: true
 
     entitlements:
       path: ElementX.entitlements
@@ -254,16 +254,14 @@ targets:
     - package: Mantis
     - target: MapLibreInterface
       embed: true
-    # Embedded but not linked, dlopen'd on first map use
-    - target: MapLibreShim
-      link: false
-      embed: true
-    # The app just embeds the framework so it's in the bundle for the shim's load 
-    # command to resolve against.
-    - framework: ../../MapLibre.framework
-      implicit: true
-      link: false
-      embed: true
+    # MapLibre disabled for Mac Catalyst (MapLibre.xcframework has no macabi slice)
+    # - target: MapLibreShim
+    #   link: false
+    #   embed: true
+    # - framework: ../../MapLibre.framework
+    #   implicit: true
+    #   link: false
+    #   embed: true
     - package: ElementCall
       product: ElementCall
     - package: PostHog

@@ -54,7 +54,9 @@ settings:
   KEYCHAIN_ACCESS_GROUP_IDENTIFIER: "$(DEVELOPMENT_TEAM).$(BASE_BUNDLE_IDENTIFIER)"
   MARKETING_VERSION: 26.12.2
   CURRENT_PROJECT_VERSION: 1
-  SUPPORTS_MACCATALYST: false
+  SUPPORTS_MACCATALYST: true
+  SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: false
+  DERIVE_MACCATALYST_PRODUCT_BUNDLE_IDENTIFIER: false
   ARCHS: arm64
 
 include:
@@ -75,9 +77,9 @@ include:
 packages:
   # Element/Matrix dependencies
   MatrixRustSDK:
-    url: https://github.com/element-hq/matrix-rust-components-swift
-    exactVersion: 26.12.15
-    # path: ../matrix-rust-sdk
+    path: LocalPackages/matrix-rust-components-swift
+  MatrixRtc:
+    path: LocalPackages/matrix-rust-rtc
   Compound:
     path: compound-ios
   BuildExtensions:
@@ -90,9 +92,7 @@ packages:
     url: https://github.com/element-hq/element-call-swift # WebView implementation
     exactVersion: 0.30.1
   ElementCall:
-    url: https://github.com/element-hq/element-call-ios # Native implementation
-    exactVersion: 0.3.1
-    # path: ../element-call-ios
+    path: LocalPackages/element-call-ios
   Emojibase:
     url: https://github.com/matrix-org/emojibase-bindings
     revision: 60bc01f2e3b31445dc723f5af1a777b63d18e6c2 # pinned due to https://github.com/matrix-org/emojibase-bindings/issues/59
@@ -102,10 +102,10 @@ packages:
     url: https://github.com/element-hq/swift-ogg
     exactVersion: 0.0.4
     # path: ../swift-ogg
+  YbridOpus:
+    path: LocalPackages/opus-swift
   WysiwygComposer:
-    url: https://github.com/element-hq/matrix-rich-text-editor-swift
-    exactVersion: 2.42.1
-    # path: ../matrix-rich-text-editor/platforms/ios/lib/WysiwygComposer
+    path: LocalPackages/matrix-rich-text-editor-swift
   
   # External dependencies
   Algorithms:
