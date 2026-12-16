@@ -59,7 +59,7 @@ struct TimelineView: View {
                 ReadReceiptsSummaryView(orderedReadReceipts: $0.orderedReceipts)
                     .environmentObject(timelineContext)
             }
-            .translationPresentation(isPresented: $timelineContext.showTranslation, text: timelineContext.textToBeTranslated ?? "")
+            .catalystSafeTranslationPresentation(isPresented: $timelineContext.showTranslation, text: timelineContext.textToBeTranslated ?? "")
             .onChange(of: timelineContext.showTranslation) { oldValue, newValue in
                 if oldValue, !newValue {
                     // clear texts after translation was dismissed
@@ -76,6 +76,17 @@ struct TimelineView: View {
                 timelineContext.send(viewAction: .handlePasteOrDrop(providers: supportedProviders))
                 return true
             }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func catalystSafeTranslationPresentation(isPresented: Binding<Bool>, text: String) -> some View {
+        #if !targetEnvironment(macCatalyst)
+        translationPresentation(isPresented: isPresented, text: text)
+        #else
+        self
+        #endif
     }
 }
 

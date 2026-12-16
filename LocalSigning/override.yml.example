@@ -1,0 +1,6 @@
+# Copy this file to LocalSigning/override.yml and fill in your Apple Developer Team & Bundle ID.
+# Then run `xcodegen`.
+settings:
+  APP_GROUP_IDENTIFIER: "$(DEVELOPMENT_TEAM).com.example.elementx"
+  BASE_BUNDLE_IDENTIFIER: com.example.elementx
+  DEVELOPMENT_TEAM: YOUR_TEAM_ID

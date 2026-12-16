@@ -94,7 +94,9 @@ class TextFieldAdapter: NSObject, UITextFieldDelegate {
         passthroughDelegate?.textField?(textField, willDismissEditMenuWith: animator)
     }
     
+    #if !targetEnvironment(macCatalyst)
     func textField(_ textField: UITextField, insertInputSuggestion inputSuggestion: UIInputSuggestion) {
         passthroughDelegate?.textField?(textField, insertInputSuggestion: inputSuggestion)
     }
+    #endif
 }

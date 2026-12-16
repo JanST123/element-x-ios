@@ -100,8 +100,8 @@ targets:
           location
         ]
         BGTaskSchedulerPermittedIdentifiers: [
-          io.element.elementx.background.refresh,
-          io.element.elementx.background.search-backfill
+          $(BASE_BUNDLE_IDENTIFIER).background.refresh,
+          $(BASE_BUNDLE_IDENTIFIER).background.search-backfill
         ]
         UTExportedTypeDeclarations:
         - UTTypeConformsTo: [public.text]
@@ -115,7 +115,7 @@ targets:
           CFBundleTypeRole: Viewer
           LSHandlerRank: Owner
           LSItemContentTypes: $(PILLS_UT_TYPE_IDENTIFIER)
-        LSSupportsOpeningDocumentsInPlace: false
+        LSSupportsOpeningDocumentsInPlace: true
 
     entitlements:
       path: ElementX.entitlements
@@ -134,11 +134,9 @@ targets:
         com.apple.security.app-sandbox: true
         com.apple.security.application-groups:
         - $(APP_GROUP_IDENTIFIER)
-        - $(CLASSIC_APP_GROUP_IDENTIFIER)
         com.apple.security.network.client: true
         keychain-access-groups:
         - $(KEYCHAIN_ACCESS_GROUP_IDENTIFIER)
-        - $(CLASSIC_APP_KEYCHAIN_ACCESS_GROUP_IDENTIFIER)
 
     settings:
       base:
@@ -254,16 +252,14 @@ targets:
     - package: Mantis
     - target: MapLibreInterface
       embed: true
-    # Embedded but not linked, dlopen'd on first map use
-    - target: MapLibreShim
-      link: false
-      embed: true
-    # The app just embeds the framework so it's in the bundle for the shim's load 
-    # command to resolve against.
-    - framework: ../../MapLibre.framework
-      implicit: true
-      link: false
-      embed: true
+    # MapLibre disabled for Mac Catalyst (MapLibre.xcframework has no macabi slice)
+    # - target: MapLibreShim
+    #   link: false
+    #   embed: true
+    # - framework: ../../MapLibre.framework
+    #   implicit: true
+    #   link: false
+    #   embed: true
     - package: ElementCall
       product: ElementCall
     - package: PostHog
