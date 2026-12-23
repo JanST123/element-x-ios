@@ -158,6 +158,17 @@ class TimelineViewModel: TimelineViewModelType, TimelineViewModelProtocol {
     
     // MARK: - Public
     
+    func stop() {
+        cancellables.removeAll()
+        paginateBackwardsTask?.cancel()
+        paginateBackwardsTask = nil
+        paginateForwardsTask?.cancel()
+        paginateForwardsTask = nil
+        particleEffectTask = nil
+        pendingReactionEffectTask = nil
+        state.timelineState.itemsDictionary = [:]
+    }
+    
     override func process(viewAction: TimelineViewAction) {
         switch viewAction {
         case .itemAppeared(let id):

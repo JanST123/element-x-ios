@@ -45,7 +45,7 @@ class TypingMembersObservableObject: ObservableObject {
 /// extra keyboard handling magic that wasn't playing well with SwiftUI (as of iOS 16.1).
 /// Also this TableViewController uses a **flipped tableview**
 class TimelineTableViewController: UIViewController {
-    private let coordinator: TimelineViewRepresentable.Coordinator
+    private var coordinator: TimelineViewRepresentable.Coordinator?
     private let tableView = UITableView(frame: .zero, style: .plain)
     
     var timelineItemsDictionary = OrderedDictionary<TimelineItemIdentifier.UniqueID, RoomTimelineItemViewState>() {
@@ -238,8 +238,8 @@ class TimelineTableViewController: UIViewController {
         scrollDirectionPublisher
             .throttle(for: 0.5, scheduler: DispatchQueue.main, latest: true)
             .removeDuplicates()
-            .sink { direction in
-                coordinator.send(viewAction: .hasScrolled(direction: direction))
+            .sink { [weak self] direction in
+                self?.coordinator?.send(viewAction: .hasScrolled(direction: direction))
             }
             .store(in: &cancellables)
         
@@ -255,6 +255,20 @@ class TimelineTableViewController: UIViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) {
         fatalError("init(coder:) is not available.")
+    }
+    
+    /// Releases all cells, subscriptions, and coordinator references when dismantled.
+    func tearDown() {
+        NotificationCenter.default.removeObserver(self)
+        cancellables.removeAll()
+        floatingDateHideWorkItem?.cancel()
+        floatingDateHideWorkItem = nil
+        timelineItemsDictionary = [:]
+        dataSource?.applySnapshotUsingReloadData(NSDiffableDataSourceSnapshot())
+        tableView.dataSource = nil
+        tableView.delegate = nil
+        dataSource = nil
+        coordinator = nil
     }
     
     override func viewWillAppear(_ animated: Bool) {
@@ -310,12 +324,16 @@ class TimelineTableViewController: UIViewController {
                     return cell
                 }
                 
-                cell.contentConfiguration = UIHostingConfiguration { [coordinator, hideTimelineMedia] in
+                guard let timelineContext = coordinator?.context else {
+                    return cell
+                }
+                
+                cell.contentConfiguration = UIHostingConfiguration { [timelineContext, hideTimelineMedia] in
                     RoomTimelineItemView(viewState: viewState)
                         .id(id)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .environmentObject(coordinator.context) // Attempted fix at a crash in TimelineItemContextMenu
-                        .environment(\.timelineContext, coordinator.context)
+                        .environmentObject(timelineContext) // Attempted fix at a crash in TimelineItemContextMenu
+                        .environment(\.timelineContext, timelineContext)
                         .environment(\.shouldAutomaticallyLoadImages, !hideTimelineMedia)
                 }
                 .margins(.all, 0) // Margins are handled in the stylers
@@ -352,7 +370,7 @@ class TimelineTableViewController: UIViewController {
         var snapshot = NSDiffableDataSourceSnapshot<TimelineSection, TimelineItemIdentifier.UniqueID>()
         
         // We don't want to display the typing notification in this timeline
-        if coordinator.context.viewState.timelineKind != .pinned {
+        if coordinator?.context?.viewState.timelineKind != .pinned {
             snapshot.appendSections([.typingIndicator])
             snapshot.appendItems([TimelineItemIdentifier.UniqueID(TimelineTypingIndicatorCell.reuseIdentifier)])
         }
@@ -385,7 +403,7 @@ class TimelineTableViewController: UIViewController {
         }
         
         if isSwitchingTimelines {
-            coordinator.send(viewAction: .hasSwitchedTimeline)
+            coordinator?.send(viewAction: .hasSwitchedTimeline)
         }
         
         // Re-evaluate after the snapshot has been applied so the new layout is reflected.
@@ -438,7 +456,7 @@ class TimelineTableViewController: UIViewController {
                 // Using top, which is bottom in the reversed timeline helps with rendering
                 // in full long messages and images
                 tableView.scrollToRow(at: indexPath, at: .top, animated: animated)
-                coordinator.send(viewAction: .scrolledToFocussedItem)
+                coordinator?.send(viewAction: .scrolledToFocussedItem)
                 // Ensure VoiceOver focus happens after the scroll animation (if any)
                 DispatchQueue.main.asyncAfter(deadline: .now() + (animated ? 0.5 : 0.0)) {
                     if let cell = self.tableView.cellForRow(at: indexPath) {
@@ -457,12 +475,12 @@ class TimelineTableViewController: UIViewController {
         
         if paginationState.backward == .idle,
            tableView.contentOffset.y > tableView.contentSize.height - tableView.visibleSize.height * 2.0 {
-            coordinator.send(viewAction: .paginateBackwards)
+            coordinator?.send(viewAction: .paginateBackwards)
         }
         if !isLive,
            paginationState.forward == .idle,
            tableView.contentOffset.y < tableView.visibleSize.height {
-            coordinator.send(viewAction: .paginateForwards)
+            coordinator?.send(viewAction: .paginateForwards)
         }
     }
     
@@ -497,7 +515,7 @@ class TimelineTableViewController: UIViewController {
         for indexPath in visibleIndexPaths {
             if let visibleItemUniqueID = dataSource?.itemIdentifier(for: indexPath),
                let visibleItemID = timelineItemsDictionary[visibleItemUniqueID]?.identifier {
-                coordinator.send(viewAction: .sendReadReceiptIfNeeded(visibleItemID))
+                coordinator?.send(viewAction: .sendReadReceiptIfNeeded(visibleItemID))
                 return
             }
         }

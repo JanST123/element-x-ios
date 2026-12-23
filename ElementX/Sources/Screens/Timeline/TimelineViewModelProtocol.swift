@@ -23,4 +23,6 @@ protocol TimelineViewModelProtocol {
     func makeForwardingPayload(for itemIDs: [TimelineItemIdentifier]) async -> MessageForwardingPayload?
     /// Ends the message selection, e.g. once the selected messages have been forwarded.
     func clearMessageSelection()
+    /// Stops all active timeline subscriptions and tasks when the screen is torn down.
+    func stop()
 }
