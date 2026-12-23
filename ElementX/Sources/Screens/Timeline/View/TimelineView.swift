@@ -109,6 +109,11 @@ struct TimelineViewRepresentable: UIViewControllerRepresentable {
         context.coordinator.update(tableViewController: uiViewController)
     }
     
+    static func dismantleUIViewController(_ uiViewController: TimelineTableViewController, coordinator: Coordinator) {
+        uiViewController.tearDown()
+        coordinator.tearDown()
+    }
+    
     func makeCoordinator() -> Coordinator {
         Coordinator(viewModelContext: viewModelContext)
     }
@@ -116,14 +121,19 @@ struct TimelineViewRepresentable: UIViewControllerRepresentable {
     // MARK: - Coordinator
     
     class Coordinator {
-        let context: TimelineViewModel.Context
+        private(set) var context: TimelineViewModel.Context?
         
         init(viewModelContext: TimelineViewModel.Context) {
             context = viewModelContext
         }
         
+        func tearDown() {
+            context = nil
+        }
+        
         /// Updates the specified table view's properties from the current view state.
         func update(tableViewController: TimelineTableViewController) {
+            guard let context else { return }
             if tableViewController.isSwitchingTimelines != context.viewState.timelineState.isSwitchingTimelines {
                 // Must come before timelineItemsDictionary in order to disable animations.
                 tableViewController.isSwitchingTimelines = context.viewState.timelineState.isSwitchingTimelines
@@ -153,7 +163,7 @@ struct TimelineViewRepresentable: UIViewControllerRepresentable {
         }
         
         func send(viewAction: TimelineViewAction) {
-            context.send(viewAction: viewAction)
+            context?.send(viewAction: viewAction)
         }
     }
 }

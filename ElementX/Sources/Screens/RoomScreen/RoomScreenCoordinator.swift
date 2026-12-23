@@ -234,6 +234,7 @@ final class RoomScreenCoordinator: CoordinatorProtocol {
     func stop() {
         composerViewModel.stop()
         roomViewModel.stop()
+        timelineViewModel.stop()
     }
     
     func toPresentable() -> AnyView {
